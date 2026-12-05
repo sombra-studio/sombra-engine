@@ -6,7 +6,8 @@ from pyglet.math import Mat4, Vec3
 
 from sombra_engine import App, Scene
 from sombra_engine.graphics.shadow_group import ShadowGroup
-from sombra_engine.models import Mesh
+from sombra_engine.graphics.skeletal_shadow_group import SkeletalShadowGroup
+from sombra_engine.models import Mesh, SkeletalMesh
 from sombra_engine.models.gltf import GLTFLoader
 from sombra_engine.models.obj import OBJLoader
 
@@ -26,8 +27,8 @@ if __name__ == '__main__':
         raise Exception("Plane not found")
 
     gltf_scenes, _, __ = GLTFLoader.load(
-        # filename='zombie.glb',
-        filename='CesiumMan.glb',
+        filename='zombie.glb',
+        # filename='CesiumMan.glb',
         # filename='box.glb',
         batch=app.batch
     )
@@ -45,7 +46,7 @@ if __name__ == '__main__':
     light_color = Vec3(1.0, 1.0, 1.0)
     scene.create_light(light_pos, light_color)
 
-    # Create program
+    # Create shadow map program
     shadow_map_vs_str = files('sombra_engine.shaders').joinpath(
         'depth.vert'
     ).read_text()
@@ -56,6 +57,21 @@ if __name__ == '__main__':
     shadow_map_fs = Shader(shadow_map_fs_str, shader_type='fragment')
     shadow_map_program: ShaderProgram = ShaderProgram(
         shadow_map_vs, shadow_map_fs
+    )
+
+    # Create skeletal shadow map program
+    skeletal_shadow_map_vs_str = files('sombra_engine.shaders').joinpath(
+        'skeletal_depth.vert'
+    ).read_text()
+    skeletal_shadow_map_vs = Shader(
+        skeletal_shadow_map_vs_str, shader_type='vertex'
+    )
+    shadow_map_fs_str = files('sombra_engine.shaders').joinpath(
+        'empty.frag'
+    ).read_text()
+    shadow_map_fs = Shader(shadow_map_fs_str, shader_type='fragment')
+    skeletal_shadow_map_program: ShaderProgram = ShaderProgram(
+        skeletal_shadow_map_vs, shadow_map_fs
     )
 
     # Create light camera
@@ -74,23 +90,50 @@ if __name__ == '__main__':
 
     # Create mesh and plane using the shadow map program
     # Mesh
-    for vg_name, vg in mesh.vertex_groups.items():
-        position_list = mesh.get_position_list_for_vertex_group(vg_name)
-        shadow_group = ShadowGroup(
-            light_transform, shadow_map_program, mesh.get_matrix()
-        )
-        shadow_map_program.vertex_list(
-            count=len(vg.triangles) * 3,
-            mode=mesh.mode,
-            batch=app.shadows_batch,
-            group=shadow_group,
-            position=('f', position_list)
-        )
+    if type(mesh) is Mesh:
+        for vg_name, vg in mesh.vertex_groups.items():
+            (
+                position_list, normal_list, tangent_list, tex_coords_list
+            ) = mesh.get_lists_for_vertex_group(vg_name)
+            shadow_group = ShadowGroup(
+                light_transform, shadow_map_program, mesh.get_matrix()
+            )
+            shadow_map_program.vertex_list(
+                count=len(vg.triangles) * 3,
+                mode=mesh.mode,
+                batch=app.shadows_batch,
+                group=shadow_group,
+                position=('f', position_list)
+            )
+    elif type(mesh) is SkeletalMesh:
+        for vg_name, vg in mesh.vertex_groups.items():
+            (
+                position_list, normal_list, tangent_list, tex_coords_list,
+                bones_ids_list, weights_list
+            ) = mesh.get_lists_for_vertex_group(vg_name)
+            shadow_group = SkeletalShadowGroup(
+                light_transform, skeletal_shadow_map_program, mesh.get_matrix()
+            )
+            shadow_group.bones_transforms = mesh.compute_bones_transforms()
+            shadow_group.uniforms['bones_transforms'] = (
+                shadow_group.bones_transforms
+            )
+            skeletal_shadow_map_program.vertex_list(
+                count=len(vg.triangles) * 3,
+                mode=mesh.mode,
+                batch=app.shadows_batch,
+                group=shadow_group,
+                position=('f', position_list),
+                bones_ids=('i', bones_ids_list),
+                weights=('f', weights_list)
+            )
     # Plane
     for vg_name, vg in plane_mesh.vertex_groups.items():
-        position_list = plane_mesh.get_position_list_for_vertex_group(vg_name)
+        (
+            position_list, normal_list, tangent_list, tex_coords_list
+        ) = plane_mesh.get_lists_for_vertex_group(vg_name)
         shadow_group = ShadowGroup(
-            light_transform, shadow_map_program, plane_mesh.matrix
+            light_transform, shadow_map_program, plane_mesh.get_matrix()
         )
         shadow_map_program.vertex_list(
             count=len(vg.triangles) * 3,

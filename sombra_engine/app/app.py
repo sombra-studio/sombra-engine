@@ -12,20 +12,18 @@ from pyglet.graphics.api.gl.gl import (
 from pyglet.graphics import Batch, Group, Framebuffer, Texture
 from pyglet.math import Mat4, Vec3
 from pyglet.window import key
-from pyglet.window.camera import FPSCamera
+from pyglet.window.camera import Camera3D, FPSCamera
 import pyglet
 
 
 from sombra_engine import Scene
-from sombra_engine.constants import DEPTH_MAP_TEX_UNIT
+from sombra_engine.constants import (
+    DEPTH_MAP_TEX_UNIT, DEPTH_MAP_WIDTH, DEPTH_MAP_HEIGHT
+)
 # from sombra_engine.camera import FPSCamera
 from sombra_engine.debug import Gizmo, Stats
 from sombra_engine.models import SkeletalMesh
 from sombra_engine.fpscamera import FPSCameraControls
-
-
-DEPTH_MAP_WIDTH = 1024
-DEPTH_MAP_HEIGHT = 1024
 
 
 class App(pudu_ui.App):
@@ -52,6 +50,11 @@ class App(pudu_ui.App):
             self,
             position=Vec3(0.0, 1.0, 6.0),
             target=Vec3(0.0, 1.0, 0.0),
+        )
+        self.shadows_camera = Camera3D(
+            window=self,
+            viewport=(0, 0, DEPTH_MAP_WIDTH, DEPTH_MAP_HEIGHT),
+            register_handlers=False
         )
         self.controls = FPSCameraControls(self, self.fps_camera)
         if controllers := pyglet.input.get_controllers():
@@ -132,14 +135,11 @@ class App(pudu_ui.App):
         glDepthFunc(GL_LESS)
 
         # Shadow Pass
-        glViewport(0, 0, DEPTH_MAP_WIDTH, DEPTH_MAP_HEIGHT)
         self.shadows_framebuffer.bind()
         glClear(GL_DEPTH_BUFFER_BIT)
-        self.shadows_batch.draw()
+        with self.shadows_batch.draw_with_options() as options:
+            options.camera = self.shadows_camera
         self.shadows_framebuffer.unbind()
-        # with self.shadows_batch.draw_with_options() as options:
-        #     options.framebuffer = self.shadows_framebuffer
-        #     options.viewport = (0, 0, SHADOWS_MAP_WIDTH, SHADOWS_MAP_HEIGHT)
 
         # Normal Pass
         glActiveTexture(GL_TEXTURE4)

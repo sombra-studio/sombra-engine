@@ -15,7 +15,7 @@ void main()
 {
   mat4 total_bones_transform = mat4(0.0);
   for (int i = 0; i < MAX_WEIGHTS; i++) {
-      total_bones_transform += bones_transforms[bones_ids[i]] * weights[i];
+    total_bones_transform += bones_transforms[bones_ids[i]] * weights[i];
   }
 
   gl_Position = light_transform * model * total_bones_transform * vec4(

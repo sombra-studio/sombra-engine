@@ -15,6 +15,7 @@ import pyglet
 
 
 from sombra_engine.graphics.shadow_group import ShadowGroup
+from sombra_engine.graphics.skeletal_shadow_group import SkeletalShadowGroup
 from sombra_engine.models import Mesh, SkeletalMesh
 from sombra_engine.models.gltf import GLTFLoader
 from sombra_engine.models.obj import OBJLoader
@@ -31,18 +32,15 @@ if __name__ == '__main__':
     window = pyglet.window.Window(
         width=DEPTH_MAP_WIDTH, height=DEPTH_MAP_HEIGHT
     )
-    box_scenes, _, __ = GLTFLoader.load(
+    gltf_scenes, _, __ = GLTFLoader.load(
         # filename='box.glb'
         filename='CesiumMan.glb'
         # filename = 'zombie.glb'
     )
     plane_scene = OBJLoader.load('plane.obj')
 
-    if (
-        box_scenes and box_scenes[0].meshes and
-        isinstance(box_scenes[0].meshes[0], Mesh)
-    ):
-        mesh = box_scenes[0].meshes[0]
+    if gltf_scenes and gltf_scenes[0].meshes:
+        mesh = gltf_scenes[0].meshes[0]
     else:
         raise Exception("Mesh not found")
 
@@ -97,15 +95,27 @@ if __name__ == '__main__':
     depth_map_program: ShaderProgram = ShaderProgram(
         depth_map_vs, depth_map_fs
     )
+    # Create skeletal program
+    skeletal_depth_map_vs_str = files('sombra_engine.shaders').joinpath(
+        'skeletal_depth.vert'
+    ).read_text()
+    skeletal_depth_map_vs = Shader(
+        skeletal_depth_map_vs_str, shader_type='vertex'
+    )
+    skeletal_depth_map_program: ShaderProgram = ShaderProgram(
+        skeletal_depth_map_vs, depth_map_fs
+    )
 
     # Cloned geometry for shadows
     # Mesh
     vlists: list[VertexList] = []
     if mesh.vertex_groups is None:
         raise Exception("Empty mesh")
-    elif isinstance(mesh, Mesh):
+    elif type(mesh) is Mesh:
         for vg_name, vg in mesh.vertex_groups.items():
-            position_list = mesh.get_position_list_for_vertex_group(vg_name)
+            (
+                position_list, normal_list, tangent_list, tex_coords_list
+            ) = mesh.get_lists_for_vertex_group(vg_name)
             shadow_group = ShadowGroup(
                 light_transform, depth_map_program, mesh.get_matrix()
             )
@@ -116,16 +126,37 @@ if __name__ == '__main__':
                 position=('f', position_list)
             )
             vlists.append(vl)
-    elif isinstance(mesh, SkeletalMesh):
-        # TODO Handle skeletal meshes
-        pass
+    elif type(mesh) is SkeletalMesh:
+        for vg_name, vg in mesh.vertex_groups.items():
+            (
+                position_list, normal_list, tangent_list, tex_coords_list,
+                bones_ids_list, weights_list
+            ) = mesh.get_lists_for_vertex_group(vg_name)
+            shadow_group = SkeletalShadowGroup(
+                light_transform, skeletal_depth_map_program, mesh.get_matrix()
+            )
+            shadow_group.bones_transforms = mesh.compute_bones_transforms()
+            shadow_group.uniforms['bones_transforms'] = (
+                shadow_group.bones_transforms
+            )
+            vl = skeletal_depth_map_program.vertex_list(
+                count=len(vg.triangles) * 3,
+                mode=mesh.mode,
+                group=shadow_group,
+                position=('f', position_list),
+                bones_ids=('i', bones_ids_list),
+                weights=('f', weights_list)
+            )
+            vlists.append(vl)
     # Plane
     if plane_mesh.vertex_groups is None:
         raise Exception("Empty plane")
     for vg_name, vg in plane_mesh.vertex_groups.items():
-        position_list = plane_mesh.get_position_list_for_vertex_group(vg_name)
+        (
+            position_list, normal_list, tangent_list, tex_coords_list
+        ) = plane_mesh.get_lists_for_vertex_group(vg_name)
         shadow_group = ShadowGroup(
-            light_transform, depth_map_program, plane_mesh.matrix
+            light_transform, depth_map_program, plane_mesh.get_matrix()
         )
         vl = depth_map_program.vertex_list(
             count=len(vg.triangles) * 3,
