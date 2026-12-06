@@ -57,14 +57,15 @@ vec3 calculate_normal_from_bump() {
     return normal;
 }
 
-float calculate_shadow() {
+float calculate_shadow(vec3 norm, vec3 l) {
     // perspective divide
     vec3 projected_pos = frag_pos_light_space.xyz / frag_pos_light_space.w;
     // Transform to [0 - 1] range
     projected_pos = projected_pos * 0.5 + 0.5;
     float closest_depth = texture(depth_map, projected_pos.xy).r;
     float current_depth = projected_pos.z;
-    float shadow = closest_depth < current_depth ? 1.0 : 0.0;
+    float bias = max(0.05 * (1 - dot(norm, l)), 0.005);
+    float shadow = closest_depth < current_depth - bias ? 1.0 : 0.0;
     return shadow;
 }
 
@@ -102,7 +103,7 @@ void main() {
         vec3(1.0, 1.0, 1.0) * Ks * pow(spec_factor, specular_exponent)
     );
 
-    float shadow = calculate_shadow();
+    float shadow = calculate_shadow(norm, l);
     vec3 color = light.color * (
         ambient * diffuse +
         (
