@@ -22,6 +22,7 @@ if __name__ == '__main__':
     if plane_scene.meshes and (plane_scene.meshes[0], Mesh):
         plane_mesh = plane_scene.meshes[0]
         plane_mesh.scale(Vec3(5, 5, 5))
+        plane_mesh.translate(Vec3(0, -0.002, 0))
         scene.add_mesh(plane_mesh)
     else:
         raise Exception("Plane not found")
@@ -42,7 +43,7 @@ if __name__ == '__main__':
         raise Exception("Mesh not found")
 
     # Add light
-    light_pos = Vec3(-2.0, 4.0, -1.0)
+    light_pos = Vec3(-2.0, 4.0, 1.0)
     light_color = Vec3(1.0, 1.0, 1.0)
     scene.create_light(light_pos, light_color)
 
