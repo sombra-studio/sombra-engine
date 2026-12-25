@@ -12,7 +12,7 @@ description = "Small 3D game engine used at Sombra Studio"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "psutil==7.2.2",
+    "pillow>=13.0.0",
     "pudu-ui>=0.2.3",
     "pyglet>=3.0.dev7",
 ]
@@ -34,6 +34,11 @@ module-root = ""
 
 [tool.uv.sources]
 pudu-ui = { path = "../pudu-ui", editable = true }
+
+[dependency-groups]
+dev = [
+    "psutil>=7.2.2",
+]
 #source-include = ["sombra_engine/shaders/**"]
 #source-exclude = ["tests/**", ]
 

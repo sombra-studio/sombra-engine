@@ -82,3 +82,14 @@ To run it locally you can download the repo and do:
 `uv sync`
 
 `uv run main.py`
+
+## Dependencies
+
+- Pillow
+- pudu-ui
+- pyglet 3.x
+
+### Dev group dependencies
+
+- psutil
+
