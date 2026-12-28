@@ -23,7 +23,7 @@ The idea of this engine is:
 - [ ] Pathfinding
 
 
-![screenshot](https://raw.githubusercontent.com/sombra-studio/sombra-engine/refs/heads/main/docs/screenshot.png)
+![screenshot](docs/screenshot.png)
 
 ## Installing
 

@@ -128,6 +128,10 @@ if __name__ == '__main__':
                 bones_ids=('i', bones_ids_list),
                 weights=('f', weights_list)
             )
+
+        if mesh.animations:
+            animation_name = [k for k in mesh.animations.keys()][0]
+            mesh.set_animation(animation_name)
     # Plane
     for vg_name, vg in plane_mesh.vertex_groups.items():
         (
