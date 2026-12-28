@@ -19,7 +19,7 @@ if __name__ == '__main__':
     # Create mesh and plane
     plane_scene = OBJLoader.load('plane.obj', batch=app.batch)
     scene = Scene()
-    if plane_scene.meshes and (plane_scene.meshes[0], Mesh):
+    if plane_scene.meshes and type(plane_scene.meshes[0]) is Mesh:
         plane_mesh = plane_scene.meshes[0]
         plane_mesh.scale(Vec3(5, 5, 5))
         plane_mesh.translate(Vec3(0, -0.002, 0))
