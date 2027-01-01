@@ -8,15 +8,15 @@ from sombra_engine.primitives import Transform
 @dataclass
 class SceneObjectParams:
     name: str = "undefined"
-    transform: Transform = field(default_factory=lambda: Transform())
-    matrix: Mat4 = field(default_factory=lambda: Mat4())
+    transform: Transform = field(default_factory=Transform)
+    matrix: Mat4 = field(default_factory=Mat4)
     parent: 'SceneObject | None' = None
 
 
 class SceneObject:
     def __init__(
         self,
-        params: SceneObjectParams = SceneObjectParams()
+        params: SceneObjectParams | None = None
     ):
         """
         SceneObject could be any object that is in a Scene and has a
@@ -35,6 +35,8 @@ class SceneObject:
                 define the transformation matrix of this object
             parent: A reference to the parent object, it could be null
         """
+        if params is None:
+            params = SceneObjectParams()
         self.name = params.name
         self.transform = params.transform
         self.matrix = params.matrix

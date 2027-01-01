@@ -296,9 +296,11 @@ def create_mesh(
     batch: Batch | None = None,
     group: Group | None = None,
     program: ShaderProgram | None = None,
-    transform: Transform = Transform(),
+    transform: Transform | None = None,
     parent: SceneObject | None = None
 ):
+    if transform is None:
+        transform = Transform()
     # Create vertex groups
     vertex_groups: dict[str, VertexGroup] = {}
     for vg_name, vg_data in mesh_data['vertex_groups'].items():

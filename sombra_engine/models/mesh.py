@@ -28,33 +28,23 @@ def default_program() -> ShaderProgram:
     return program
 
 
-def default_vertex_group() -> dict[str, VertexGroup]:
-    return {}
-
-
-def default_materials() -> dict[str, Material]:
-    return {}
-
-
 @dataclass
 class MeshParams(SceneObjectParams):
-    vertex_groups: dict[str, VertexGroup] = field(
-        default_factory=default_vertex_group
-    )
-    materials: dict[str, Material] = field(
-        default_factory=default_materials
-    )
+    vertex_groups: dict[str, VertexGroup] = field(default_factory=dict)
+    materials: dict[str, Material] = field(default_factory=dict)
 
 
 class Mesh(SceneObject):
     def __init__(
         self,
-        params: MeshParams = MeshParams(),
+        params: MeshParams | None = None,
         batch: Batch | None = None,
         group: Group | None = None,
         program: ShaderProgram | None = None,
         mode: GeometryMode = GeometryMode.TRIANGLES,
     ):
+        if params is None:
+            params = MeshParams()
         super().__init__(params=params)
         self.vertex_groups = params.vertex_groups
         self.materials = params.materials
