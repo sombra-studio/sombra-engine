@@ -8,9 +8,9 @@ from pyglet.math import Mat4, Quaternion, Vec2, Vec3, Vec4
 from pyglet.model.codecs.gltf import Skin
 
 from sombra_engine.animations import Animation, Bone, Skeleton
-from sombra_engine.models import Mesh, SkeletalMesh
+from sombra_engine.models import Mesh, MeshParams, SkeletalMesh
 from sombra_engine.primitives import (
-    Material, SceneObject, Transform,
+    Material, SceneObject, SceneObjectParams, Transform,
     Triangle, Vertex, VertexGroup
 )
 from sombra_engine.models.gltf import GLTFParser
@@ -217,12 +217,13 @@ def create_object(
     transform = get_transform_from_node_data(node_data)
     matrix = Mat4(*node_data["matrix"]) if node_data["matrix"] else Mat4()
 
-    scene_obj = SceneObject(
+    scene_obj_params = SceneObjectParams(
         name=node_data["name"],
         transform=transform,
         matrix=matrix,
         parent=parent
     )
+    scene_obj = SceneObject(params=scene_obj_params)
 
     if node_data.get("mesh"):
         mesh_data = node_data["mesh"]
@@ -306,31 +307,30 @@ def create_mesh(
             vg_name, vg_data['triangles'], material
         )
 
+    mesh_params = MeshParams(
+        name=mesh_data["name"],
+        vertex_groups=vertex_groups,
+        materials=materials,
+        transform=transform,
+        parent=parent
+    )
     if skeleton and animations:
         mesh = SkeletalMesh(
-            name=mesh_data["name"],
-            vertex_groups=vertex_groups,
-            materials=materials,
             skeleton=skeleton,
             animations=animations,
+            params=mesh_params,
             mode=mode,
             batch=batch,
             group=group,
-            program=program,
-            transform=transform,
-            parent=parent
+            program=program
         )
     else:
         mesh = Mesh(
-            name=mesh_data["name"],
-            vertex_groups=vertex_groups,
-            materials=materials,
+            params=mesh_params,
             mode=mode,
             batch=batch,
             group=group,
-            program=program,
-            transform=transform,
-            parent=parent
+            program=program
         )
     return mesh
 

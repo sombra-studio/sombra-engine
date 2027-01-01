@@ -49,20 +49,15 @@ class MeshParams(SceneObjectParams):
 class Mesh(SceneObject):
     def __init__(
         self,
-        name: str,
         params: MeshParams = MeshParams(),
         batch: Batch | None = None,
         group: Group | None = None,
         program: ShaderProgram | None = None,
         mode: GeometryMode = GeometryMode.TRIANGLES,
     ):
-        super().__init__(
-
-        )
-        self.name = name
+        super().__init__(params=params)
         self.vertex_groups = params.vertex_groups
         self.materials = params.materials
-        self.parent = params.parent
 
         self.batch = batch or pyglet.graphics.get_default_batch()
         self.group = group

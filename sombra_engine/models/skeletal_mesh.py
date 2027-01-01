@@ -8,23 +8,15 @@ from pyglet.math import Mat4
 from sombra_engine.animations import Animation, Skeleton
 from sombra_engine.constants import MAX_BONES
 from sombra_engine.graphics import SkeletalMaterialGroup
-from sombra_engine.models import Mesh
-from sombra_engine.primitives import (
-    Material, SceneObject, Transform, VertexGroup
-)
+from sombra_engine.models import Mesh, MeshParams
 
 
 class SkeletalMesh(Mesh):
     def __init__(
         self,
-        name: str,
-        vertex_groups: dict[str, VertexGroup],
-        materials: dict[str, Material],
-        transform: Transform = Transform(),
-        matrix: Mat4 = Mat4(),
-        parent: SceneObject | None = None,
         skeleton: Skeleton,
         animations: dict[str, Animation],
+        params: MeshParams,
         mode: GeometryMode = GeometryMode.TRIANGLES,
         batch: Batch | None = None,
         group: Group | None = None,
@@ -55,16 +47,11 @@ class SkeletalMesh(Mesh):
         )
         self.set_bones_transforms(self.compute_bones_transforms())
         super().__init__(
-            name=name,
-            vertex_groups=vertex_groups,
-            materials=materials,
-            mode=mode,
+            params=params,
             batch=batch,
             group=group,
             program=program,
-            transform=transform,
-            matrix=matrix,
-            parent=parent
+            mode=mode
         )
 
     def create_material_groups(self) -> dict[str, SkeletalMaterialGroup]:
