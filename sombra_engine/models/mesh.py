@@ -5,6 +5,7 @@ from pyglet.graphics import Batch, Group, Shader, ShaderProgram, Texture
 from pyglet.math import Mat4, Vec2, Vec3, Vec4
 import pyglet
 
+from sombra_engine.enums.models import ShadowType
 from sombra_engine.graphics import MaterialGroup
 from sombra_engine.primitives import (
     Material, SceneObject, SceneObjectParams, Transform, Vertex, VertexGroup
@@ -32,6 +33,8 @@ def default_program() -> ShaderProgram:
 class MeshParams(SceneObjectParams):
     vertex_groups: dict[str, VertexGroup] = field(default_factory=dict)
     materials: dict[str, Material] = field(default_factory=dict)
+    casts_shadows: bool = False
+    shadow_type: ShadowType = ShadowType.STATIC
 
 
 class Mesh(SceneObject):
