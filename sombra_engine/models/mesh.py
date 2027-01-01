@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 from importlib.resources import files
 from pyglet.enums import GeometryMode
 from pyglet.graphics import Batch, Group, Shader, ShaderProgram, Texture
@@ -6,7 +7,7 @@ import pyglet
 
 from sombra_engine.graphics import MaterialGroup
 from sombra_engine.primitives import (
-    Material, SceneObject, Transform, Vertex, VertexGroup
+    Material, SceneObject, SceneObjectParams, Transform, Vertex, VertexGroup
 )
 
 
@@ -27,44 +28,53 @@ def default_program() -> ShaderProgram:
     return program
 
 
+def default_vertex_group() -> dict[str, VertexGroup]:
+    return {}
+
+
+def default_materials() -> dict[str, Material]:
+    return {}
+
+
+@dataclass
+class MeshParams(SceneObjectParams):
+    vertex_groups: dict[str, VertexGroup] = field(
+        default_factory=default_vertex_group
+    )
+    materials: dict[str, Material] = field(
+        default_factory=default_materials
+    )
+
+
 class Mesh(SceneObject):
     def __init__(
         self,
         name: str,
-        vertex_groups: dict[str, VertexGroup] | None = None,
-        materials: dict[str, Material] | None = None,
-        depth_map: Texture | None = None,
-        mode: GeometryMode = GeometryMode.TRIANGLES,
+        params: MeshParams = MeshParams(),
         batch: Batch | None = None,
         group: Group | None = None,
         program: ShaderProgram | None = None,
-        transform: Transform = Transform(),
-        matrix: Mat4 = Mat4(),
-        parent: SceneObject | None = None
+        mode: GeometryMode = GeometryMode.TRIANGLES,
     ):
         super().__init__(
-            name=name, transform=transform, matrix=matrix, parent=parent
+
         )
         self.name = name
-        if vertex_groups is None:
-            vertex_groups = {}
-        self.vertex_groups = vertex_groups
-        if materials is None:
-            materials = {}
-        self.materials = materials
-        self.depth_map = depth_map
-        self.mode = mode
+        self.vertex_groups = params.vertex_groups
+        self.materials = params.materials
+        self.parent = params.parent
+
         self.batch = batch or pyglet.graphics.get_default_batch()
         self.group = group
         if program is None:
             program = default_program()
         self.program = program
-        self.parent = parent
+        self.mode = mode
 
         self.material_groups = self.create_material_groups()
         self.vertex_lists = self.create_vertex_lists()
         self.tri_count: int = 0
-        self.calculate_tri_count(vertex_groups)
+        self.calculate_tri_count(params.vertex_groups)
 
         # Clean up memory of things already loaded
         # self.vertex_groups = None

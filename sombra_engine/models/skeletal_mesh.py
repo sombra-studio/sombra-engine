@@ -20,15 +20,15 @@ class SkeletalMesh(Mesh):
         name: str,
         vertex_groups: dict[str, VertexGroup],
         materials: dict[str, Material],
+        transform: Transform = Transform(),
+        matrix: Mat4 = Mat4(),
+        parent: SceneObject | None = None,
         skeleton: Skeleton,
         animations: dict[str, Animation],
         mode: GeometryMode = GeometryMode.TRIANGLES,
         batch: Batch | None = None,
         group: Group | None = None,
-        program: ShaderProgram | None = None,
-        transform: Transform = Transform(),
-        matrix: Mat4 = Mat4(),
-        parent: SceneObject | None = None
+        program: ShaderProgram | None = None
     ):
         if not program:
             vs_src = files('sombra_engine.shaders').joinpath(

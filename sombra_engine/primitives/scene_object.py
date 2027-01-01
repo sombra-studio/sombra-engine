@@ -1,16 +1,22 @@
+from dataclasses import dataclass, field
 from pyglet.math import Mat4
 from typing import Self
 
 from sombra_engine.primitives import Transform
 
 
+@dataclass
+class SceneObjectParams:
+    name: str = "undefined"
+    transform: Transform = field(default_factory=lambda: Transform())
+    matrix: Mat4 = field(default_factory=lambda: Mat4())
+    parent: 'SceneObject | None' = None
+
+
 class SceneObject:
     def __init__(
         self,
-        name: str = "undefined",
-        transform: Transform = Transform(),
-        matrix: Mat4 = Mat4(),
-        parent: Self | None = None
+        params: SceneObjectParams = SceneObjectParams()
     ):
         """
         SceneObject could be any object that is in a Scene and has a
@@ -29,10 +35,10 @@ class SceneObject:
                 define the transformation matrix of this object
             parent: A reference to the parent object, it could be null
         """
-        self.name = name
-        self.transform = transform
-        self.matrix = matrix
-        self.parent = parent
+        self.name = params.name
+        self.transform = params.transform
+        self.matrix = params.matrix
+        self.parent = params.parent
         self.children: list[SceneObject] = []
 
     def get_matrix(self) -> Mat4:
