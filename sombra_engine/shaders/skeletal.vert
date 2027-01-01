@@ -11,7 +11,10 @@ uniform WindowBlock
 } window;
 
 uniform mat4 model;
-uniform mat4 bones_transforms[MAX_BONES];
+layout(std140) uniform BonesBlock
+{
+    mat4 bones_transforms[MAX_BONES];
+};
 
 in vec3 position;
 in vec2 tex_coords;

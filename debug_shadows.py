@@ -113,11 +113,10 @@ if __name__ == '__main__':
                 bones_ids_list, weights_list
             ) = mesh.get_lists_for_vertex_group(vg_name)
             shadow_group = SkeletalShadowGroup(
-                light_transform, skeletal_shadow_map_program, mesh.get_matrix()
-            )
-            shadow_group.bones_transforms = mesh.compute_bones_transforms()
-            shadow_group.uniforms['bones_transforms'] = (
-                shadow_group.bones_transforms
+                light_transform,
+                skeletal_shadow_map_program,
+                mesh.bones_ubo_region,
+                mesh.get_matrix()
             )
             skeletal_shadow_map_program.vertex_list(
                 count=len(vg.triangles) * 3,

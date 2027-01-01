@@ -1,9 +1,7 @@
 from pyglet.graphics import Group, ShaderProgram
-from pyglet.math import Mat4, Vec3
-from typing import Any
+from pyglet.graphics.shader import UniformBufferRegion
+from pyglet.math import Mat4
 
-
-from sombra_engine.constants import MAX_BONES
 from sombra_engine.graphics import MaterialGroup
 from sombra_engine.primitives import Material
 
@@ -13,15 +11,12 @@ class SkeletalMaterialGroup(MaterialGroup):
         self,
         material: Material,
         program: ShaderProgram,
+        bones_ubo_region: UniformBufferRegion,
         matrix: Mat4 = Mat4(),
         order: int = 0,
         parent: Group | None = None
     ):
-        self.bones_transforms = []
-        for i in range(MAX_BONES):
-            mat = Mat4.from_translation(Vec3(1.0, 0.0, 0.0))
-            self.bones_transforms.append(mat)
-
+        self.bones_ubo_region = bones_ubo_region
         super().__init__(
             material=material,
             program=program,
@@ -29,8 +24,7 @@ class SkeletalMaterialGroup(MaterialGroup):
             order=order,
             parent=parent
         )
-
-    def create_uniforms(self) -> dict[str, Any]:
-        uniforms = super().create_uniforms()
-        uniforms['bones_transforms'] = self.bones_transforms
-        return uniforms
+        self.set_uniform_buffer(
+            self.bones_ubo_region,
+            binding_index=program.uniform_blocks['BonesBlock'].binding
+        )

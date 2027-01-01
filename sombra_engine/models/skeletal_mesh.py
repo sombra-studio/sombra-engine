@@ -1,6 +1,7 @@
 from importlib.resources import files
 from pyglet.enums import GeometryMode
 from pyglet.graphics import Batch, Group, Shader, ShaderProgram
+from pyglet.graphics.shader import UniformBufferRegion
 from pyglet.math import Mat4
 
 
@@ -42,6 +43,17 @@ class SkeletalMesh(Mesh):
             frag_shader = Shader(fs_src, 'fragment')
 
             program = ShaderProgram(vert_shader, frag_shader)
+        self.skeleton = skeleton
+        self.time = 0.0
+        self.animations: dict[str, Animation] = animations
+        self.current_animation: Animation | None = None
+        self.is_paused = False
+        self.keyframes_count = 0
+        self.keyframe_duration = 0.0
+        self.bones_ubo_region: UniformBufferRegion = (
+            program.uniform_blocks['BonesBlock'].create_ubo_region()
+        )
+        self.set_bones_transforms(self.compute_bones_transforms())
         super().__init__(
             name=name,
             vertex_groups=vertex_groups,
@@ -54,20 +66,13 @@ class SkeletalMesh(Mesh):
             matrix=matrix,
             parent=parent
         )
-        self.skeleton = skeleton
-        self.time = 0.0
-        self.animations: dict[str, Animation] = animations
-        self.current_animation: Animation | None = None
-        self.is_paused = False
-        self.keyframes_count = 0
-        self.keyframe_duration = 0.0
 
     def create_material_groups(self) -> dict[str, SkeletalMaterialGroup]:
         groups = {}
         for name, material in self.materials.items():
             new_group = SkeletalMaterialGroup(
-                material, self.program, self.get_matrix(),
-                order=0, parent=self.group
+                material, self.program, self.bones_ubo_region,
+                self.get_matrix(), order=0, parent=self.group
             )
             groups[name] = new_group
         return groups
@@ -163,11 +168,9 @@ class SkeletalMesh(Mesh):
 
 
     def set_bones_transforms(self, bones_transforms: list[Mat4]):
-        # This is not convenient because it has a copy of all the transforms
-        # for all material groups
-        for mg in self.material_groups.values():
-            mg.bones_transforms = bones_transforms
-            mg.uniforms['bones_transforms'] = bones_transforms
+        with self.bones_ubo_region as data:
+            for i, mat in enumerate(bones_transforms):
+                data.bones_transforms[i][:] = mat
 
     def set_animation(self, name: str):
         if name in self.animations:

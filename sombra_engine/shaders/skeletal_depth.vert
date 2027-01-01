@@ -5,7 +5,10 @@ const int MAX_WEIGHTS = 4;
 
 uniform mat4 light_transform;
 uniform mat4 model;
-uniform mat4 bones_transforms[MAX_BONES];
+layout(std140) uniform BonesBlock
+{
+    mat4 bones_transforms[MAX_BONES];
+};
 
 in vec3 position;
 in ivec4 bones_ids;
